@@ -1,6 +1,7 @@
 package rahulpracticeselenium;
 
 import java.time.Duration;
+import java.util.List;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -32,21 +33,29 @@ public class PlaceOrderE2ETest {
 	   driver.findElement(By.cssSelector("[class='card-body'] h5 b")).click();
 		
 		// Click Add to Cart button
-		WebElement addToCartBtn = driver.findElement(By.cssSelector("button[wishlist='false']"));
-		addToCartBtn.click();
+		List<WebElement> allProducts = driver.findElements(By.cssSelector("[class='card-body']"));
+//		WebElement prod = allProducts.stream()
+//			.filter(product -> product.findElement(By.cssSelector("b")).getText().equals("ZARA COAT 3"))
+//			.findFirst()
+//			.orElse(null);
+		allProducts.stream()
+			.filter(product -> product.findElement(By.cssSelector("b")).getText().equals("ZARA COAT 3"))
+			.findFirst()
+			.ifPresent(product -> product.findElement(By.cssSelector(".card-body button:last-of-type")).click());
 
 		// Wait for and verify the success message
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 		WebElement toastMsg = wait.until(
-			ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#toast-container .toast-success"))
+			ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[aria-label='Product Added To Cart']"))
 		);
 		String successText = toastMsg.getText();
+		System.out.println("Success Message: " + successText);
 		Assert.assertTrue(successText.contains("Product Added To Cart"), "Success message not found!");
 
 		driver.findElement(By.xpath("//button[@routerlink='/dashboard/cart']")).click();
 
 		System.out.println("Place Order E2E Test:: PASSED");
 		// Optionally, close the browser
-		driver.quit();
+//		driver.quit();
 	}
 }
