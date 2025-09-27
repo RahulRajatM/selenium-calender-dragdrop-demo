@@ -30,7 +30,7 @@ public class PlaceOrderE2ETest {
 		driver.findElement(By.id("userPassword")).sendKeys("P1ssword");
 		driver.findElement(By.id("login")).click();
 		
-	   driver.findElement(By.cssSelector("[class='card-body'] h5 b")).click();
+	   //driver.findElement(By.cssSelector("[class='card-body'] h5 b")).click(); --All products name not a hyperlink
 		
 		// Click Add to Cart button
 		List<WebElement> allProducts = driver.findElements(By.cssSelector("[class='card-body']"));
@@ -53,7 +53,26 @@ public class PlaceOrderE2ETest {
 		Assert.assertTrue(successText.contains("Product Added To Cart"), "Success message not found!");
 
 		driver.findElement(By.xpath("//button[@routerlink='/dashboard/cart']")).click();
-
+		
+		List<WebElement> cartProducts = driver.findElements(By.cssSelector(".cartSection h3"));
+		Boolean match = cartProducts.stream().anyMatch(cartProduct -> cartProduct.getText().equalsIgnoreCase("ZARA COAT 3"));
+		Assert.assertTrue(match, "Product not found in cart!");
+		
+		driver.findElement(By.cssSelector("[class='totalRow'] button")).click();
+		
+		driver.findElement(By.cssSelector("[placeholder='Select Country']")).sendKeys("ind");
+		wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".ta-results")));
+	//	driver.findElement(By.xpath("//button[contains(@class,'ta-item')][2]")).click();
+		
+		List<WebElement> searchResults= driver.findElements(By.cssSelector("span[class='ng-star-inserted']"));
+		
+		for(WebElement srch:searchResults) {
+			System.out.println(srch.getText());	
+		}
+		
+         searchResults.stream().filter(srch->srch.getText().equalsIgnoreCase("India")).findFirst().ifPresent(srch->srch.click());	
+		
+		
 		System.out.println("Place Order E2E Test:: PASSED");
 		// Optionally, close the browser
 //		driver.quit();
